@@ -1,19 +1,19 @@
 {
 	"author" : "Darau, Bl\u0117",
 	"author_title" : "Decoder",
-	"furusato" : 919,
-	"kaiun_suisan" : 15774,
-	"kyodo_english" : 6344,
-	"kyodo_japanese" : 40480,
+	"furusato" : 920,
+	"kaiun_suisan" : 15775,
+	"kyodo_english" : 6345,
+	"kyodo_japanese" : 40481,
 	"nav_report" : 
 	{
-		"from" : 2835,
-		"to" : 2860
+		"from" : 2861,
+		"to" : 2861
 	},
 	"ocean_conditions" : 1161,
 	"ocean_current" : 
 	{
-		"number" : 34,
+		"number" : 35,
 		"year" : 2023
 	},
 	"receivers" : 

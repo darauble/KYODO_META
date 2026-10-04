@@ -4,10 +4,12 @@
 #include <fstream>
 #include <filesystem>
 #include <string>
+#include <vector>
 
 #include "icon.xpm"
 
 // Global pointers for GTK widgets
+GtkApplication* app;
 GtkWidget* window;
 GtkWidget* imagePathEntry;
 
@@ -97,21 +99,21 @@ gboolean isNumeric(const gchar* str) {
 void processButtons() {
     title = "";
 
-    gboolean kyodoChecked = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(kyodoCheckbox));
+    gboolean kyodoChecked = gtk_check_button_get_active(GTK_CHECK_BUTTON(kyodoCheckbox));
 
     if (kyodoChecked) {
         title = gtk_button_get_label(GTK_BUTTON(kyodoCheckbox));
 
-        if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(englishRadioButton))) {
+        if (gtk_check_button_get_active(GTK_CHECK_BUTTON(englishRadioButton))) {
             title += " ";
             title += gtk_button_get_label(GTK_BUTTON(englishRadioButton));
             title += " ";
             title += std::to_string(englishNumber);
-        } else if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(japaneseRadioButton))) {
-            if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(morningRadioButton))) {
+        } else if (gtk_check_button_get_active(GTK_CHECK_BUTTON(japaneseRadioButton))) {
+            if (gtk_check_button_get_active(GTK_CHECK_BUTTON(morningRadioButton))) {
                 title += " ";
                 title += gtk_button_get_label(GTK_BUTTON(morningRadioButton));
-            } else if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(eveningRadioButton))) {
+            } else if (gtk_check_button_get_active(GTK_CHECK_BUTTON(eveningRadioButton))) {
                 title += " ";
                 title += gtk_button_get_label(GTK_BUTTON(eveningRadioButton));
             }
@@ -122,13 +124,13 @@ void processButtons() {
             title += std::to_string(japaneseNumber);
         }
 
-        if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(sportsCheckbox))) {
+        if (gtk_check_button_get_active(GTK_CHECK_BUTTON(sportsCheckbox))) {
             title += ", ";
             title += gtk_button_get_label(GTK_BUTTON(sportsCheckbox));
         }
     }
 
-    if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(furusatoCheckbox))) {
+    if (gtk_check_button_get_active(GTK_CHECK_BUTTON(furusatoCheckbox))) {
         if (!title.empty()) {
             title += ", ";
         }
@@ -138,7 +140,7 @@ void processButtons() {
         title += std::to_string(furusatoNumber);
     }
 
-    if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(navreportCheckbox))) {
+    if (gtk_check_button_get_active(GTK_CHECK_BUTTON(navreportCheckbox))) {
         if (!title.empty()) {
             title += ", ";
         }
@@ -150,14 +152,14 @@ void processButtons() {
         snprintf(buf, 6, "%04d", navreportFromNumber);
         title += buf;
 
-        if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(navreportToCheckbox))) {
+        if (gtk_check_button_get_active(GTK_CHECK_BUTTON(navreportToCheckbox))) {
             title += "-";
             snprintf(buf, 6, "%04d", navreportToNumber);
             title += buf;
         }
     }
 
-    if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(kaiunsuisanCheckbox))) {
+    if (gtk_check_button_get_active(GTK_CHECK_BUTTON(kaiunsuisanCheckbox))) {
         if (!title.empty()) {
             title += ", ";
         }
@@ -167,7 +169,7 @@ void processButtons() {
         title += std::to_string(kaiunsuisanNumber);
     }
 
-    if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(oceancurrentCheckbox))) {
+    if (gtk_check_button_get_active(GTK_CHECK_BUTTON(oceancurrentCheckbox))) {
         if (!title.empty()) {
             title += ", ";
         }
@@ -179,7 +181,7 @@ void processButtons() {
         title += std::to_string(oceancurrentNumber);
     }
 
-    if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(oceanconditionsCheckbox))) {
+    if (gtk_check_button_get_active(GTK_CHECK_BUTTON(oceanconditionsCheckbox))) {
         if (!title.empty()) {
             title += ", ";
         }
@@ -189,7 +191,7 @@ void processButtons() {
         title += std::to_string(oceanconditionsNumber);
     }
 
-    if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(sailorCheckbox))) {
+    if (gtk_check_button_get_active(GTK_CHECK_BUTTON(sailorCheckbox))) {
         if (!title.empty()) {
             title += ", ";
         }
@@ -199,7 +201,7 @@ void processButtons() {
         title += std::to_string(sailorNumber);
     }
 
-    if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(fishingFederationsCheckbox))) {
+    if (gtk_check_button_get_active(GTK_CHECK_BUTTON(fishingFederationsCheckbox))) {
         if (!title.empty()) {
             title += ", ";
         }
@@ -207,7 +209,7 @@ void processButtons() {
         title += gtk_button_get_label(GTK_BUTTON(fishingFederationsCheckbox));
     }
 
-    if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(sundayCheckbox))) {
+    if (gtk_check_button_get_active(GTK_CHECK_BUTTON(sundayCheckbox))) {
         if (!title.empty()) {
             title += ", ";
         }
@@ -215,7 +217,7 @@ void processButtons() {
         title += gtk_button_get_label(GTK_BUTTON(sundayCheckbox));
     }
 
-    if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(sumomatchCheckbox))) {
+    if (gtk_check_button_get_active(GTK_CHECK_BUTTON(sumomatchCheckbox))) {
         if (!title.empty()) {
             title += ", ";
         }
@@ -225,17 +227,17 @@ void processButtons() {
 
     g_print("%s\n", title.c_str());
 
-    gtk_entry_set_text(GTK_ENTRY(titleEntry), title.c_str());
+    gtk_editable_set_text(GTK_EDITABLE(titleEntry), title.c_str());
 }
 
 void onFaxEngJapCheckboxToggle(GtkWidget* widget, gpointer data) {
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(kyodoCheckbox), TRUE);
+    gtk_check_button_set_active(GTK_CHECK_BUTTON(kyodoCheckbox), TRUE);
     processButtons();
 }
 
 void onFaxMorningEveningCheckboxToggle(GtkWidget* widget, gpointer data) {
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(kyodoCheckbox), TRUE);
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(japaneseRadioButton), TRUE);
+    gtk_check_button_set_active(GTK_CHECK_BUTTON(kyodoCheckbox), TRUE);
+    gtk_check_button_set_active(GTK_CHECK_BUTTON(japaneseRadioButton), TRUE);
     processButtons();
 }
 
@@ -245,29 +247,15 @@ void onFaxCheckboxToggle(GtkWidget* widget, gpointer data) {
 }
 
 void modalWindow(const gchar *message) {
-    GtkWidget* dialog = gtk_message_dialog_new(
-        GTK_WINDOW(window),            // Parent window
-        GTK_DIALOG_MODAL,              // Dialog type (modal)
-        GTK_MESSAGE_INFO,              // Message type (info)
-        GTK_BUTTONS_OK,                // Buttons (OK)
-        "%s",
-        message
-    );
-    
-    // Set dialog title
-    gtk_window_set_title(GTK_WINDOW(dialog), "Message");
-    
-    // Run the dialog and wait for a response
-    gint response = gtk_dialog_run(GTK_DIALOG(dialog));
-    
-    // Close the dialog
-    gtk_widget_destroy(dialog);
+    GtkAlertDialog* dialog = gtk_alert_dialog_new("%s", message);
+    gtk_alert_dialog_show(dialog, GTK_WINDOW(window));
+    g_object_unref(dialog);
 }
 
 void saveToJson() {
     Json::Value jsonData;
     std::ifstream file("kyodo-meta.json");
-    
+
     if (file.is_open()) {
         file >> jsonData;
         file.close();
@@ -296,7 +284,7 @@ void saveToJson() {
     jsonData["author_title"] = authorTitle;
 
     std::ofstream outFile("kyodo-meta.json");
-    
+
     if (outFile.is_open()) {
         outFile << jsonData;
         outFile.close();
@@ -306,14 +294,14 @@ void saveToJson() {
 }
 
 void onSaveMetadataClicked(GtkWidget* widget, gpointer data) {
-    const gchar* imagePath = gtk_entry_get_text(GTK_ENTRY(imagePathEntry));
+    const gchar* imagePath = gtk_editable_get_text(GTK_EDITABLE(imagePathEntry));
 
     if (!std::filesystem::exists(imagePath)) {
         modalWindow("Error: Invalid image path!");
         return;
     }
 
-    Exiv2::Image::AutoPtr image = Exiv2::ImageFactory::open(imagePath);
+    Exiv2::Image::UniquePtr image = Exiv2::ImageFactory::open(imagePath);
 
     if (image.get() == nullptr) {
         modalWindow("Error: Failed to open the image!\n");
@@ -324,7 +312,7 @@ void onSaveMetadataClicked(GtkWidget* widget, gpointer data) {
     // Exiv2::XmpData& xmpData = image->xmpData(); // Decision is to rewrite the metadata, not to update it.
     Exiv2::XmpData xmpData;
 
-    xmpData["Xmp.dc.title"] = gtk_entry_get_text(GTK_ENTRY(titleEntry));;
+    xmpData["Xmp.dc.title"] = gtk_editable_get_text(GTK_EDITABLE(titleEntry));
     xmpData["Xmp.dc.creator"] = author;
     xmpData["Xmp.photoshop.AuthorsPosition"] = authorTitle;
 
@@ -333,7 +321,7 @@ void onSaveMetadataClicked(GtkWidget* widget, gpointer data) {
     gtk_text_buffer_get_start_iter(buffer, &start);
     gtk_text_buffer_get_end_iter(buffer, &end);
 
-    xmpData["Xmp.dc.description"] = gtk_text_buffer_get_text(buffer, &start, &end, TRUE);;
+    xmpData["Xmp.dc.description"] = gtk_text_buffer_get_text(buffer, &start, &end, TRUE);
 
     image->setXmpData(xmpData);
     image->writeMetadata();
@@ -344,7 +332,7 @@ void onSaveMetadataClicked(GtkWidget* widget, gpointer data) {
 }
 
 void onNumberChanged(GtkEditable* editable, gpointer data, int* number) {
-    const gchar* text = gtk_entry_get_text(GTK_ENTRY(editable));
+    const gchar* text = gtk_editable_get_text(GTK_EDITABLE(editable));
 
     // Validate the input as an integer
     if (isNumeric(text)) {
@@ -355,68 +343,68 @@ void onNumberChanged(GtkEditable* editable, gpointer data, int* number) {
 }
 // Callback function for the "+" button for English
 void onEnglishIncrementClicked(GtkWidget* widget, gpointer data) {
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(kyodoCheckbox), TRUE);
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(englishRadioButton), TRUE);
-    gtk_entry_set_text(GTK_ENTRY(englishNumberEntry), (std::to_string(++englishNumber)).c_str());
+    gtk_check_button_set_active(GTK_CHECK_BUTTON(kyodoCheckbox), TRUE);
+    gtk_check_button_set_active(GTK_CHECK_BUTTON(englishRadioButton), TRUE);
+    gtk_editable_set_text(GTK_EDITABLE(englishNumberEntry), (std::to_string(++englishNumber)).c_str());
 }
 
 void onEnglishNumberChanged(GtkEditable* editable, gpointer data) {
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(kyodoCheckbox), TRUE);
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(englishRadioButton), TRUE);
+    gtk_check_button_set_active(GTK_CHECK_BUTTON(kyodoCheckbox), TRUE);
+    gtk_check_button_set_active(GTK_CHECK_BUTTON(englishRadioButton), TRUE);
     onNumberChanged(editable, data, &englishNumber);
 }
 
 void onjapaneseIncrementClicked(GtkWidget* widget, gpointer data) {
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(kyodoCheckbox), TRUE);
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(japaneseRadioButton), TRUE);
-    gtk_entry_set_text(GTK_ENTRY(japaneseNumberEntry), (std::to_string(++japaneseNumber)).c_str());
+    gtk_check_button_set_active(GTK_CHECK_BUTTON(kyodoCheckbox), TRUE);
+    gtk_check_button_set_active(GTK_CHECK_BUTTON(japaneseRadioButton), TRUE);
+    gtk_editable_set_text(GTK_EDITABLE(japaneseNumberEntry), (std::to_string(++japaneseNumber)).c_str());
 }
 
 void onJapaneseNumberChanged(GtkEditable* editable, gpointer data) {
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(kyodoCheckbox), TRUE);
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(japaneseRadioButton), TRUE);
+    gtk_check_button_set_active(GTK_CHECK_BUTTON(kyodoCheckbox), TRUE);
+    gtk_check_button_set_active(GTK_CHECK_BUTTON(japaneseRadioButton), TRUE);
     onNumberChanged(editable, data, &japaneseNumber);
 }
 
 void onfurusatoIncrementClicked(GtkWidget* widget, gpointer data) {
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(furusatoCheckbox), TRUE);
-    gtk_entry_set_text(GTK_ENTRY(furusatoNumberEntry), (std::to_string(++furusatoNumber)).c_str());
+    gtk_check_button_set_active(GTK_CHECK_BUTTON(furusatoCheckbox), TRUE);
+    gtk_editable_set_text(GTK_EDITABLE(furusatoNumberEntry), (std::to_string(++furusatoNumber)).c_str());
 }
 
 void onFurusatoNumberChanged(GtkEditable* editable, gpointer data) {
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(furusatoCheckbox), TRUE);
+    gtk_check_button_set_active(GTK_CHECK_BUTTON(furusatoCheckbox), TRUE);
     onNumberChanged(editable, data, &furusatoNumber);
 }
 
 void onNavreportMoveClicked(GtkWidget* widget, gpointer data) {
     navreportFromNumber = (++navreportToNumber);
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(navreportCheckbox), TRUE);
-    gtk_entry_set_text(GTK_ENTRY(navreportFromNumberEntry), (std::to_string(navreportFromNumber)).c_str());
-    gtk_entry_set_text(GTK_ENTRY(navreportToNumberEntry), (std::to_string(navreportToNumber)).c_str());
+    gtk_check_button_set_active(GTK_CHECK_BUTTON(navreportCheckbox), TRUE);
+    gtk_editable_set_text(GTK_EDITABLE(navreportFromNumberEntry), (std::to_string(navreportFromNumber)).c_str());
+    gtk_editable_set_text(GTK_EDITABLE(navreportToNumberEntry), (std::to_string(navreportToNumber)).c_str());
 }
 
 void onNavreportFromNumberChanged(GtkEditable* editable, gpointer data) {
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(navreportCheckbox), TRUE);
+    gtk_check_button_set_active(GTK_CHECK_BUTTON(navreportCheckbox), TRUE);
     onNumberChanged(editable, data, &navreportFromNumber);
 }
 
 void onNavreportToNumberChanged(GtkEditable* editable, gpointer data) {
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(navreportCheckbox), TRUE);
+    gtk_check_button_set_active(GTK_CHECK_BUTTON(navreportCheckbox), TRUE);
     onNumberChanged(editable, data, &navreportToNumber);
 }
 
 void onKaiunsuisanIncrementClicked(GtkWidget* widget, gpointer data) {
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(kaiunsuisanCheckbox), TRUE);
-    gtk_entry_set_text(GTK_ENTRY(kaiunsuisanNumberEntry), (std::to_string(++kaiunsuisanNumber)).c_str());
+    gtk_check_button_set_active(GTK_CHECK_BUTTON(kaiunsuisanCheckbox), TRUE);
+    gtk_editable_set_text(GTK_EDITABLE(kaiunsuisanNumberEntry), (std::to_string(++kaiunsuisanNumber)).c_str());
 }
 
 void onKaiunsuisanNumberChanged(GtkEditable* editable, gpointer data) {
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(kaiunsuisanCheckbox), TRUE);
+    gtk_check_button_set_active(GTK_CHECK_BUTTON(kaiunsuisanCheckbox), TRUE);
     onNumberChanged(editable, data, &kaiunsuisanNumber);
 }
 
 void onOceancurrentYearIncrementClicked(GtkWidget* widget, gpointer data) {
-    gtk_entry_set_text(GTK_ENTRY(oceancurrentYearEntry), (std::to_string(++oceancurrentYear)).c_str());
+    gtk_editable_set_text(GTK_EDITABLE(oceancurrentYearEntry), (std::to_string(++oceancurrentYear)).c_str());
 }
 
 void onOceancurrentYearChanged(GtkEditable* editable, gpointer data) {
@@ -424,7 +412,7 @@ void onOceancurrentYearChanged(GtkEditable* editable, gpointer data) {
 }
 
 void onOceancurrentNumberIncrementClicked(GtkWidget* widget, gpointer data) {
-    gtk_entry_set_text(GTK_ENTRY(oceancurrentNumberEntry), (std::to_string(++oceancurrentNumber)).c_str());
+    gtk_editable_set_text(GTK_EDITABLE(oceancurrentNumberEntry), (std::to_string(++oceancurrentNumber)).c_str());
 }
 
 void onOceancurrentNumberChanged(GtkEditable* editable, gpointer data) {
@@ -432,7 +420,7 @@ void onOceancurrentNumberChanged(GtkEditable* editable, gpointer data) {
 }
 
 void onOceanconditionsNumberIncrementClicked(GtkWidget* widget, gpointer data) {
-    gtk_entry_set_text(GTK_ENTRY(oceanconditionsNumberEntry), (std::to_string(++oceanconditionsNumber)).c_str());
+    gtk_editable_set_text(GTK_EDITABLE(oceanconditionsNumberEntry), (std::to_string(++oceanconditionsNumber)).c_str());
 }
 
 void onOceanconditionsNumberChanged(GtkEditable* editable, gpointer data) {
@@ -440,7 +428,7 @@ void onOceanconditionsNumberChanged(GtkEditable* editable, gpointer data) {
 }
 
 void onSailorNumberIncrementClicked(GtkWidget* widget, gpointer data) {
-    gtk_entry_set_text(GTK_ENTRY(sailorNumberEntry), (std::to_string(++sailorNumber)).c_str());
+    gtk_editable_set_text(GTK_EDITABLE(sailorNumberEntry), (std::to_string(++sailorNumber)).c_str());
 }
 
 void onSailorNumberChanged(GtkEditable* editable, gpointer data) {
@@ -448,18 +436,18 @@ void onSailorNumberChanged(GtkEditable* editable, gpointer data) {
 }
 
 void onAuthorChanged(GtkEditable* editable, gpointer data) {
-    author = gtk_entry_get_text(GTK_ENTRY(editable));
+    author = gtk_editable_get_text(GTK_EDITABLE(editable));
 }
 
 void onAuthorTitleChanged(GtkEditable* editable, gpointer data) {
-    authorTitle = gtk_entry_get_text(GTK_ENTRY(editable));
+    authorTitle = gtk_editable_get_text(GTK_EDITABLE(editable));
 }
 
 void onReceiverCheckboxToggled(GtkWidget* widget, gpointer data) {
     std::string checkedReceivers = "";
 
     for (auto & receiverCheckbox : receiverCheckBoxes) {
-        gboolean receiverChecked = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(receiverCheckbox));
+        gboolean receiverChecked = gtk_check_button_get_active(GTK_CHECK_BUTTON(receiverCheckbox));
         const gchar* label = gtk_button_get_label(GTK_BUTTON(receiverCheckbox));
 
         if (receiverChecked) {
@@ -475,22 +463,38 @@ void onReceiverCheckboxToggled(GtkWidget* widget, gpointer data) {
     gtk_text_buffer_set_text(buffer, checkedReceivers.c_str(), -1);
 }
 
+// Callback for the file chooser result (GTK4 async)
+void onBrowseResponse(GObject* source, GAsyncResult* result, gpointer data) {
+    GtkFileDialog* dialog = GTK_FILE_DIALOG(source);
+    GFile* fileOpened = gtk_file_dialog_open_finish(dialog, result, NULL);
+
+    if (fileOpened != NULL) {
+        char* filePath = g_file_get_path(fileOpened);
+        if (filePath != NULL) {
+            gtk_editable_set_text(GTK_EDITABLE(imagePathEntry), filePath);
+            g_free(filePath);
+        }
+        g_object_unref(fileOpened);
+    }
+}
+
 // Callback function for the "Browse" button
 void onBrowse(GtkWidget* widget, gpointer data) {
+    GtkFileDialog* dialog = gtk_file_dialog_new();
+    gtk_file_dialog_set_title(dialog, "Open Image");
+
     GtkFileFilter* filter = gtk_file_filter_new();
     gtk_file_filter_set_name(filter, "PNG Files");
     gtk_file_filter_add_pattern(filter, "*.png");
 
-    GtkWidget* fileChooser = gtk_file_chooser_dialog_new("Open Image", GTK_WINDOW(data), GTK_FILE_CHOOSER_ACTION_OPEN, "Cancel", GTK_RESPONSE_CANCEL, "Open", GTK_RESPONSE_ACCEPT, NULL);
-    gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(fileChooser), filter);
+    GListStore* filters = g_list_store_new(GTK_TYPE_FILE_FILTER);
+    g_list_store_append(filters, filter);
+    gtk_file_dialog_set_filters(dialog, G_LIST_MODEL(filters));
+    g_object_unref(filters);
+    g_object_unref(filter);
 
-    if (gtk_dialog_run(GTK_DIALOG(fileChooser)) == GTK_RESPONSE_ACCEPT) {
-        char* filePath = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(fileChooser));
-        gtk_entry_set_text(GTK_ENTRY(imagePathEntry), filePath);
-        g_free(filePath);
-    }
-
-    gtk_widget_destroy(fileChooser);
+    gtk_file_dialog_open(dialog, GTK_WINDOW(window), NULL, onBrowseResponse, NULL);
+    g_object_unref(dialog);
 }
 
 void loadFromJson() {
@@ -554,10 +558,9 @@ void loadFromJson() {
         if (jsonData.isMember("receivers") && jsonData["receivers"].isArray()) {
             for (const Json::Value& receiver : jsonData["receivers"]) {
                 if (receiver.isString()) {
-        //             receivers.push_back(receiver.asString());
                     GtkWidget *receiverCheckbox =  gtk_check_button_new_with_label(receiver.asString().c_str());
                     receiverCheckBoxes.push_back(receiverCheckbox);
-                    g_signal_connect(receiverCheckbox, "toggled", G_CALLBACK(onReceiverCheckboxToggled), (gpointer)receiver.asString().c_str());
+                    g_signal_connect(receiverCheckbox, "toggled", G_CALLBACK(onReceiverCheckboxToggled), NULL);
                 }
             }
         }
@@ -567,57 +570,66 @@ void loadFromJson() {
 }
 
 static void quit_cb(GtkWidget *widget, gpointer data) {
-    gtk_main_quit();
+    g_application_quit(G_APPLICATION(app));
 }
 
-int main(int argc, char* argv[]) {
+static void activate(GtkApplication* application, gpointer user_data) {
     GtkWidget* vbox;
     GtkWidget* browseButton;
     GtkWidget* grid;
-    GtkAccelGroup *accel_group;
-
-    gtk_init(&argc, &argv);
 
     loadFromJson();
 
-    window = gtk_window_new(GTK_WINDOW_TOPLEVEL);
+    window = gtk_application_window_new(application);
     gtk_window_set_title(GTK_WINDOW(window), "Kyodo News Metadata Editor");
-    g_signal_connect(window, "destroy", G_CALLBACK(gtk_main_quit), NULL);
 
-    accel_group = gtk_accel_group_new();
-    gtk_window_add_accel_group(GTK_WINDOW(window), accel_group);
-    gtk_accel_group_connect(accel_group, GDK_KEY_q, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE, 
-                            g_cclosure_new_swap(G_CALLBACK(quit_cb), NULL, NULL));
-    
-    gtk_accel_group_connect(accel_group, GDK_KEY_o, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE,
-        g_cclosure_new_swap(G_CALLBACK(onBrowse), window, NULL));
+    // Keyboard shortcuts (GTK4 replaces accel groups with a shortcut controller)
+    GtkEventController* shortcutController = gtk_shortcut_controller_new();
+    gtk_shortcut_controller_set_scope(GTK_SHORTCUT_CONTROLLER(shortcutController), GTK_SHORTCUT_SCOPE_GLOBAL);
+    gtk_widget_add_controller(window, shortcutController);
 
-    gtk_accel_group_connect(accel_group, GDK_KEY_s, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE,
-        g_cclosure_new_swap(G_CALLBACK(onSaveMetadataClicked), NULL, NULL));
+    gtk_shortcut_controller_add_shortcut(
+        GTK_SHORTCUT_CONTROLLER(shortcutController),
+        gtk_shortcut_new(
+            gtk_keyval_trigger_new(GDK_KEY_q, GDK_CONTROL_MASK),
+            gtk_callback_action_new([](GtkWidget* w, GVariant* args, gpointer d) -> gboolean {
+                g_application_quit(G_APPLICATION(app));
+                return TRUE;
+            }, NULL, NULL)));
 
+    gtk_shortcut_controller_add_shortcut(
+        GTK_SHORTCUT_CONTROLLER(shortcutController),
+        gtk_shortcut_new(
+            gtk_keyval_trigger_new(GDK_KEY_o, GDK_CONTROL_MASK),
+            gtk_callback_action_new([](GtkWidget* w, GVariant* args, gpointer d) -> gboolean {
+                onBrowse(w, NULL);
+                return TRUE;
+            }, NULL, NULL)));
 
-    GdkPixbuf* icon = gdk_pixbuf_new_from_xpm_data(icon_png);
-    
-    if (icon != NULL) {
-        // Set the application icon for the main window
-        gtk_window_set_icon(GTK_WINDOW(window), icon);
-        g_object_unref(icon); // Release the icon when done
-    } else {
-        g_warning("Failed to create GdkPixbuf from embedded icon data.");
-    }
-    // gtk_window_set_icon_from_file(GTK_WINDOW(window), "icon.png", NULL);
+    gtk_shortcut_controller_add_shortcut(
+        GTK_SHORTCUT_CONTROLLER(shortcutController),
+        gtk_shortcut_new(
+            gtk_keyval_trigger_new(GDK_KEY_s, GDK_CONTROL_MASK),
+            gtk_callback_action_new([](GtkWidget* w, GVariant* args, gpointer d) -> gboolean {
+                onSaveMetadataClicked(w, NULL);
+                return TRUE;
+            }, NULL, NULL)));
 
+    // Application icon: GTK4 no longer supports gtk_window_set_icon(); the
+    // window icon is taken from the application's .desktop file via its
+    // icon name. We set a themed icon name here as the GTK4-native approach.
+    gtk_window_set_icon_name(GTK_WINDOW(window), "kyodo-meta");
 
-    // vbox = gtk_vbox_new(FALSE, 10);
-    vbox = gtk_box_new( GTK_ORIENTATION_VERTICAL, 10);
-    gtk_container_add(GTK_CONTAINER(window), vbox);
+    vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
+    gtk_window_set_child(GTK_WINDOW(window), vbox);
 
     // Create a grid to organize elements in rows and columns
     grid = gtk_grid_new();
-    gtk_container_add(GTK_CONTAINER(vbox), grid);
+    gtk_box_append(GTK_BOX(vbox), grid);
 
     // Row 1: Image Input Field and Browse Button
     imagePathEntry = gtk_entry_new();
+    gtk_widget_set_hexpand(imagePathEntry, TRUE);
     browseButton = gtk_button_new_with_label("Browse");
     g_signal_connect(browseButton, "clicked", G_CALLBACK(onBrowse), window);
 
@@ -631,29 +643,28 @@ int main(int argc, char* argv[]) {
     gtk_grid_attach(GTK_GRID(grid), kyodoCheckbox, 0, row++, 2, 1);
 
     // Row 3: Radio Buttons, Labels, Numeric Entry Fields, and "+" Button for English
-    englishRadioButton = gtk_radio_button_new_with_label(NULL, "English");
-    g_signal_connect(englishRadioButton, "clicked", G_CALLBACK(onFaxEngJapCheckboxToggle), NULL);
+    englishRadioButton = gtk_check_button_new_with_label("English");
+    g_signal_connect(englishRadioButton, "toggled", G_CALLBACK(onFaxEngJapCheckboxToggle), NULL);
     gtk_grid_attach(GTK_GRID(grid), englishRadioButton, 0, row, 1, 1);
 
     englishNumberEntry = gtk_entry_new();
     gtk_entry_set_input_purpose(GTK_ENTRY(englishNumberEntry), GTK_INPUT_PURPOSE_NUMBER);
-    gtk_entry_set_text(GTK_ENTRY(englishNumberEntry), (std::to_string(englishNumber)).c_str());
+    gtk_editable_set_text(GTK_EDITABLE(englishNumberEntry), (std::to_string(englishNumber)).c_str());
     g_signal_connect(englishNumberEntry, "changed", G_CALLBACK(onEnglishNumberChanged), NULL);
     gtk_grid_attach(GTK_GRID(grid), englishNumberEntry, 1, row, 1, 1);
 
     GtkWidget* englishIncrementButton = gtk_button_new_with_label("+");
     g_signal_connect(englishIncrementButton, "clicked", G_CALLBACK(onEnglishIncrementClicked), NULL);
     gtk_grid_attach(GTK_GRID(grid), englishIncrementButton, 2, row++, 1, 1);
-    
-    japaneseRadioButton = gtk_radio_button_new_with_label_from_widget(GTK_RADIO_BUTTON(englishRadioButton), "Japanese");
-    // No need to attach signal, as the second radio button is attached to the first one!
-    // g_signal_connect(japaneseRadioButton, "toggled", G_CALLBACK(onFaxCheckboxToggle), NULL);
-    g_signal_connect(japaneseRadioButton, "clicked", G_CALLBACK(onFaxEngJapCheckboxToggle), NULL);
+
+    japaneseRadioButton = gtk_check_button_new_with_label("Japanese");
+    gtk_check_button_set_group(GTK_CHECK_BUTTON(japaneseRadioButton), GTK_CHECK_BUTTON(englishRadioButton));
+    g_signal_connect(japaneseRadioButton, "toggled", G_CALLBACK(onFaxEngJapCheckboxToggle), NULL);
     gtk_grid_attach(GTK_GRID(grid), japaneseRadioButton, 0, row, 1, 1);
 
     japaneseNumberEntry = gtk_entry_new();
     gtk_entry_set_input_purpose(GTK_ENTRY(japaneseNumberEntry), GTK_INPUT_PURPOSE_NUMBER);
-    gtk_entry_set_text(GTK_ENTRY(japaneseNumberEntry), (std::to_string(japaneseNumber)).c_str());
+    gtk_editable_set_text(GTK_EDITABLE(japaneseNumberEntry), (std::to_string(japaneseNumber)).c_str());
     g_signal_connect(japaneseNumberEntry, "changed", G_CALLBACK(onJapaneseNumberChanged), NULL);
     gtk_grid_attach(GTK_GRID(grid), japaneseNumberEntry, 1, row, 1, 1);
 
@@ -661,13 +672,13 @@ int main(int argc, char* argv[]) {
     g_signal_connect(japaneseIncrementButton, "clicked", G_CALLBACK(onjapaneseIncrementClicked), NULL);
     gtk_grid_attach(GTK_GRID(grid), japaneseIncrementButton, 2, row++, 1, 1);
 
-    morningRadioButton = gtk_radio_button_new_with_label(NULL, "Morning");
-    g_signal_connect(morningRadioButton, "clicked", G_CALLBACK(onFaxMorningEveningCheckboxToggle), NULL);
+    morningRadioButton = gtk_check_button_new_with_label("Morning");
+    g_signal_connect(morningRadioButton, "toggled", G_CALLBACK(onFaxMorningEveningCheckboxToggle), NULL);
     gtk_grid_attach(GTK_GRID(grid), morningRadioButton, 1, row++, 1, 1);
 
-    eveningRadioButton = gtk_radio_button_new_with_label_from_widget(GTK_RADIO_BUTTON(morningRadioButton), "Evening");
-    g_signal_connect(eveningRadioButton, "clicked", G_CALLBACK(onFaxMorningEveningCheckboxToggle), NULL);
-    // g_signal_connect(eveningRadioButton, "toggled", G_CALLBACK(onFaxCheckboxToggle), NULL);
+    eveningRadioButton = gtk_check_button_new_with_label("Evening");
+    gtk_check_button_set_group(GTK_CHECK_BUTTON(eveningRadioButton), GTK_CHECK_BUTTON(morningRadioButton));
+    g_signal_connect(eveningRadioButton, "toggled", G_CALLBACK(onFaxMorningEveningCheckboxToggle), NULL);
     gtk_grid_attach(GTK_GRID(grid), eveningRadioButton, 1, row++, 1, 1);
 
     sportsCheckbox = gtk_check_button_new_with_label("Sports");
@@ -681,10 +692,10 @@ int main(int argc, char* argv[]) {
 
     furusatoNumberEntry = gtk_entry_new();
     gtk_entry_set_input_purpose(GTK_ENTRY(furusatoNumberEntry), GTK_INPUT_PURPOSE_NUMBER);
-    gtk_entry_set_text(GTK_ENTRY(furusatoNumberEntry), (std::to_string(furusatoNumber)).c_str());
+    gtk_editable_set_text(GTK_EDITABLE(furusatoNumberEntry), (std::to_string(furusatoNumber)).c_str());
     g_signal_connect(furusatoNumberEntry, "changed", G_CALLBACK(onFurusatoNumberChanged), NULL);
     gtk_grid_attach(GTK_GRID(grid), furusatoNumberEntry, 1, row, 1, 1);
-    
+
     GtkWidget* furusatoIncrementButton = gtk_button_new_with_label("+");
     g_signal_connect(furusatoIncrementButton, "clicked", G_CALLBACK(onfurusatoIncrementClicked), NULL);
     gtk_grid_attach(GTK_GRID(grid), furusatoIncrementButton, 2, row++, 1, 1);
@@ -696,7 +707,7 @@ int main(int argc, char* argv[]) {
 
     navreportFromNumberEntry = gtk_entry_new();
     gtk_entry_set_input_purpose(GTK_ENTRY(navreportFromNumberEntry), GTK_INPUT_PURPOSE_NUMBER);
-    gtk_entry_set_text(GTK_ENTRY(navreportFromNumberEntry), (std::to_string(navreportFromNumber)).c_str());
+    gtk_editable_set_text(GTK_EDITABLE(navreportFromNumberEntry), (std::to_string(navreportFromNumber)).c_str());
     g_signal_connect(navreportFromNumberEntry, "changed", G_CALLBACK(onNavreportFromNumberChanged), NULL);
     gtk_grid_attach(GTK_GRID(grid), navreportFromNumberEntry, 1, row, 1, 1);
 
@@ -706,12 +717,12 @@ int main(int argc, char* argv[]) {
 
     navreportToNumberEntry = gtk_entry_new();
     gtk_entry_set_input_purpose(GTK_ENTRY(navreportToNumberEntry), GTK_INPUT_PURPOSE_NUMBER);
-    gtk_entry_set_text(GTK_ENTRY(navreportToNumberEntry), (std::to_string(navreportToNumber)).c_str());
+    gtk_editable_set_text(GTK_EDITABLE(navreportToNumberEntry), (std::to_string(navreportToNumber)).c_str());
     g_signal_connect(navreportToNumberEntry, "changed", G_CALLBACK(onNavreportToNumberChanged), NULL);
     gtk_grid_attach(GTK_GRID(grid), navreportToNumberEntry, 3, row, 1, 1);
 
     navreportToCheckbox = gtk_check_button_new();
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(navreportToCheckbox), TRUE);
+    gtk_check_button_set_active(GTK_CHECK_BUTTON(navreportToCheckbox), TRUE);
     g_signal_connect(navreportToCheckbox, "toggled", G_CALLBACK(onFaxCheckboxToggle), NULL);
     gtk_grid_attach(GTK_GRID(grid), navreportToCheckbox, 4, row++, 1, 1);
 
@@ -722,10 +733,10 @@ int main(int argc, char* argv[]) {
 
     kaiunsuisanNumberEntry = gtk_entry_new();
     gtk_entry_set_input_purpose(GTK_ENTRY(kaiunsuisanNumberEntry), GTK_INPUT_PURPOSE_NUMBER);
-    gtk_entry_set_text(GTK_ENTRY(kaiunsuisanNumberEntry), (std::to_string(kaiunsuisanNumber)).c_str());
+    gtk_editable_set_text(GTK_EDITABLE(kaiunsuisanNumberEntry), (std::to_string(kaiunsuisanNumber)).c_str());
     g_signal_connect(kaiunsuisanNumberEntry, "changed", G_CALLBACK(onKaiunsuisanNumberChanged), NULL);
     gtk_grid_attach(GTK_GRID(grid), kaiunsuisanNumberEntry, 1, row, 1, 1);
-    
+
     GtkWidget* kaiunsuisanIncrementButton = gtk_button_new_with_label("+");
     g_signal_connect(kaiunsuisanIncrementButton, "clicked", G_CALLBACK(onKaiunsuisanIncrementClicked), NULL);
     gtk_grid_attach(GTK_GRID(grid), kaiunsuisanIncrementButton, 2, row++, 1, 1);
@@ -737,7 +748,7 @@ int main(int argc, char* argv[]) {
 
     oceancurrentYearEntry = gtk_entry_new();
     gtk_entry_set_input_purpose(GTK_ENTRY(oceancurrentYearEntry), GTK_INPUT_PURPOSE_NUMBER);
-    gtk_entry_set_text(GTK_ENTRY(oceancurrentYearEntry), (std::to_string(oceancurrentYear)).c_str());
+    gtk_editable_set_text(GTK_EDITABLE(oceancurrentYearEntry), (std::to_string(oceancurrentYear)).c_str());
     g_signal_connect(oceancurrentYearEntry, "changed", G_CALLBACK(onOceancurrentYearChanged), NULL);
     gtk_grid_attach(GTK_GRID(grid), oceancurrentYearEntry, 1, row, 1, 1);
 
@@ -747,7 +758,7 @@ int main(int argc, char* argv[]) {
 
     oceancurrentNumberEntry = gtk_entry_new();
     gtk_entry_set_input_purpose(GTK_ENTRY(oceancurrentNumberEntry), GTK_INPUT_PURPOSE_NUMBER);
-    gtk_entry_set_text(GTK_ENTRY(oceancurrentNumberEntry), (std::to_string(oceancurrentNumber)).c_str());
+    gtk_editable_set_text(GTK_EDITABLE(oceancurrentNumberEntry), (std::to_string(oceancurrentNumber)).c_str());
     g_signal_connect(oceancurrentNumberEntry, "changed", G_CALLBACK(onOceancurrentNumberChanged), NULL);
     gtk_grid_attach(GTK_GRID(grid), oceancurrentNumberEntry, 3, row, 1, 1);
 
@@ -762,7 +773,7 @@ int main(int argc, char* argv[]) {
 
     oceanconditionsNumberEntry = gtk_entry_new();
     gtk_entry_set_input_purpose(GTK_ENTRY(oceanconditionsNumberEntry), GTK_INPUT_PURPOSE_NUMBER);
-    gtk_entry_set_text(GTK_ENTRY(oceanconditionsNumberEntry), (std::to_string(oceanconditionsNumber)).c_str());
+    gtk_editable_set_text(GTK_EDITABLE(oceanconditionsNumberEntry), (std::to_string(oceanconditionsNumber)).c_str());
     g_signal_connect(oceanconditionsNumberEntry, "changed", G_CALLBACK(onOceanconditionsNumberChanged), NULL);
     gtk_grid_attach(GTK_GRID(grid), oceanconditionsNumberEntry, 1, row, 1, 1);
 
@@ -777,7 +788,7 @@ int main(int argc, char* argv[]) {
 
     sailorNumberEntry = gtk_entry_new();
     gtk_entry_set_input_purpose(GTK_ENTRY(sailorNumberEntry), GTK_INPUT_PURPOSE_NUMBER);
-    gtk_entry_set_text(GTK_ENTRY(sailorNumberEntry), (std::to_string(sailorNumber)).c_str());
+    gtk_editable_set_text(GTK_EDITABLE(sailorNumberEntry), (std::to_string(sailorNumber)).c_str());
     g_signal_connect(sailorNumberEntry, "changed", G_CALLBACK(onSailorNumberChanged), NULL);
     gtk_grid_attach(GTK_GRID(grid), sailorNumberEntry, 1, row, 1, 1);
 
@@ -816,7 +827,7 @@ int main(int argc, char* argv[]) {
     gtk_grid_attach(GTK_GRID(grid), authorLabel, 0, row, 1, 1);
 
     authorEntry = gtk_entry_new();
-    gtk_entry_set_text(GTK_ENTRY(authorEntry), author.c_str());
+    gtk_editable_set_text(GTK_EDITABLE(authorEntry), author.c_str());
     g_signal_connect(authorEntry, "changed", G_CALLBACK(onAuthorChanged), NULL);
     gtk_grid_attach(GTK_GRID(grid), authorEntry, 1, row++, 4, 1);
 
@@ -825,7 +836,7 @@ int main(int argc, char* argv[]) {
     gtk_grid_attach(GTK_GRID(grid), authorTitleLabel, 0, row, 1, 1);
 
     authorTitleEntry = gtk_entry_new();
-    gtk_entry_set_text(GTK_ENTRY(authorTitleEntry), authorTitle.c_str());
+    gtk_editable_set_text(GTK_EDITABLE(authorTitleEntry), authorTitle.c_str());
     g_signal_connect(authorTitleEntry, "changed", G_CALLBACK(onAuthorTitleChanged), NULL);
     gtk_grid_attach(GTK_GRID(grid), authorTitleEntry, 1, row++, 4, 1);
 
@@ -838,19 +849,18 @@ int main(int argc, char* argv[]) {
         gtk_grid_attach(GTK_GRID(grid), scrollSpacerLabel, 0, row++, 1, 1);
     }
 
-    GtkWidget* scrolledWindow = gtk_scrolled_window_new(NULL, NULL);
+    GtkWidget* scrolledWindow = gtk_scrolled_window_new();
     gtk_grid_attach(GTK_GRID(grid), scrolledWindow, 0, row-4, 5, 4);
 
     gtk_widget_set_hexpand(scrolledWindow, TRUE);
     gtk_widget_set_vexpand(scrolledWindow, TRUE);
 
     receiversTextView = gtk_text_view_new();
-    gtk_container_add(GTK_CONTAINER(scrolledWindow), receiversTextView);
-    
+    gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scrolledWindow), receiversTextView);
+
     GtkWidget* saveMetadataButton = gtk_button_new_with_label("Save Metadata");
     g_signal_connect(saveMetadataButton, "clicked", G_CALLBACK(onSaveMetadataClicked), NULL);
     gtk_grid_attach(GTK_GRID(grid), saveMetadataButton, 0, row, 5, 1);
-
 
     // Receivers
     int rrow = 1;
@@ -866,14 +876,23 @@ int main(int argc, char* argv[]) {
         gtk_grid_attach(GTK_GRID(grid), receiverCheckbox, 6, rrow++, 1, 1);
     }
 
-    // Show all widgets
-    gtk_widget_show_all(window);
+    // Save JSON state when the window is closed
+    g_signal_connect(window, "destroy", G_CALLBACK(+[](GtkWidget* w, gpointer d) {
+        saveToJson();
+        g_print("Exiting...\n");
+    }), NULL);
 
-    gtk_main();
+    // Show the window (GTK4 shows children by default)
+    gtk_window_present(GTK_WINDOW(window));
+}
 
-    saveToJson();
+int main(int argc, char* argv[]) {
+    app = gtk_application_new("org.kyodonews.metaeditor", G_APPLICATION_DEFAULT_FLAGS);
+    g_signal_connect(app, "activate", G_CALLBACK(activate), NULL);
 
-    g_print("Exiting...\n");
+    int status = g_application_run(G_APPLICATION(app), argc, argv);
 
-    return 0;
+    g_object_unref(app);
+
+    return status;
 }
