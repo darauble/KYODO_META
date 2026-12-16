@@ -1,6 +1,6 @@
 # Kyodo News Metadata Editor
 
-**This application became obsolete as Kyodo News radio fax service ceased operation as per [their official announcement](https://www.kyodonews.jp/information/331.html):
+**This application became obsolete as Kyodo News radio fax service ceased operation as per [their official announcement](https://www.kyodonews.jp/information/331.html):**
 
 > 共同通信社は４月１日、遠洋を航行する船舶向けに提供しているニュースサービスを、衛星通信によるメール配信に一本化しました。これまで鹿児島県から発信していた短波無線ファクス放送（コールサイン：ＪＳＣ）は、３月３１日に終了しています。利用船の大幅な減少や送信機器の老朽化などを理由に、１９６４年から６２年間続いた同社の短波ファクス運用は幕を閉じました。短波ファクスのみを利用していた遠洋漁船に対しても終了を通知し、メール受信への移行を促していました。
 
